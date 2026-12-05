@@ -4,314 +4,123 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mp4Pure</title>
-<meta name="description" content="Converti qualsiasi video in un mp4 compatibile con tutti i dispositivi, direttamente nel browser.">
+<meta name="description" content="Il laboratorio video nel browser: converti, ridimensiona, rendi fluido, estrai audio e frame. Tutto sul tuo dispositivo.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23111214'/%3E%3Cpath d='M25 19v26l22-13z' fill='%23ececea' stroke='%23ececea' stroke-width='4' stroke-linejoin='round'/%3E%3Ccircle cx='48' cy='16' r='5' fill='%23e9b35f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
-  *, *::before, *::after{ margin:0; padding:0; box-sizing:border-box; }
-
-  :root{
-    --bg:#111214;
-    --surface:#17181b;
-    --line:#26282c;
-    --text:#ececea;
-    --muted:#8d9097;
-    --amber:#e9b35f;
-    --danger:#e5645a;
-    --font:'Instrument Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  }
-
-  html{ -webkit-text-size-adjust:100%; }
-
-  body{
-    font-family:var(--font);
-    background:var(--bg);
-    color:var(--text);
-    line-height:1.5;
-    min-height:100vh;
-    padding:0 clamp(20px, 5vw, 48px);
-    -webkit-font-smoothing:antialiased;
-  }
-
-  .wrap{ max-width:720px; margin:0 auto; padding-bottom:56px; }
-
-  button, select, input{ font:inherit; color:inherit; }
-
-  /* Header */
-  header{ padding:clamp(44px, 9vw, 88px) 0 clamp(28px, 5vw, 44px); }
-
-  h1{
-    font-size:clamp(2.6rem, 9vw, 4.2rem);
-    font-weight:600;
-    letter-spacing:-0.045em;
-    line-height:0.98;
-    margin-bottom:14px;
-  }
-
-  .subtitle{
-    font-size:clamp(1rem, 2vw, 1.1rem);
-    color:var(--muted);
-    max-width:40ch;
-  }
-
-  /* Panels */
-  .block{
-    border:1px solid var(--line);
-    border-radius:14px;
-    padding:clamp(20px, 4vw, 28px);
-    margin-bottom:16px;
-  }
-
-  .block h2{
-    font-size:1.3rem;
-    font-weight:600;
-    letter-spacing:-0.015em;
-    line-height:1.2;
-    margin-bottom:18px;
-  }
-
-  /* Drop zone */
-  #dropZone{
-    border:1px dashed #3a3d43;
-    border-radius:12px;
-    padding:clamp(28px, 6vw, 44px) 20px;
-    text-align:center;
-    cursor:pointer;
-    transition:background 0.2s ease, border-color 0.2s ease;
-  }
-  #dropZone:hover, #dropZone.active{
-    background:var(--surface);
-    border-color:var(--amber);
-  }
-  .drop-title{ font-size:1.05rem; font-weight:500; margin-bottom:6px; }
-  .drop-hint{ font-size:0.9rem; color:var(--muted); }
-
-  #fileInfo{
-    margin-top:14px;
-    font-size:0.95rem;
-    color:var(--muted);
-    word-break:break-all;
-  }
-  #fileInfo.has-file{ color:var(--text); }
-
-  /* Options */
-  .options{
-    display:grid;
-    grid-template-columns:repeat(3, 1fr);
-    gap:16px;
-  }
-
-  label.field-label{
-    display:block;
-    font-size:0.88rem;
-    color:var(--muted);
-    margin-bottom:8px;
-  }
-
-  select{
-    width:100%;
-    padding:12px 40px 12px 14px;
-    font-size:1rem;
-    background-color:var(--bg);
-    color:var(--text);
-    border:1px solid var(--line);
-    border-radius:10px;
-    outline:none;
-    appearance:none;
-    -webkit-appearance:none;
-    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238d9097' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
-    background-repeat:no-repeat;
-    background-position:right 14px center;
-    transition:border-color 0.2s ease;
-  }
-  select:focus{ border-color:var(--amber); }
-
-  /* Buttons */
-  .btn{
-    display:block;
-    width:100%;
-    padding:16px 22px;
-    background:var(--amber);
-    color:#16130c;
-    border:1px solid var(--amber);
-    border-radius:10px;
-    font-weight:600;
-    font-size:1.05rem;
-    cursor:pointer;
-    transition:filter 0.2s ease, transform 0.2s ease;
-  }
-  .btn:hover:not(:disabled){ filter:brightness(1.08); transform:translateY(-1px); }
-  .btn:active:not(:disabled){ transform:none; }
-  .btn:disabled{ opacity:0.4; cursor:not-allowed; }
-
-  #convertBtn{ margin-top:20px; }
-  #downloadBtn{ margin-top:16px; }
-
-  /* Progress */
-  .progress{
-    height:4px;
-    border-radius:4px;
-    background:var(--line);
-    overflow:hidden;
-    margin-top:22px;
-  }
-  #progressFill{
-    width:0%;
-    height:100%;
-    background:var(--amber);
-    transition:width 0.2s ease;
-  }
-
-  #statusMsg{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-top:14px;
-    min-height:22px;
-    font-size:0.92rem;
-    color:var(--muted);
-  }
-  #statusMsg::first-letter{ text-transform:uppercase; }
-  #statusMsg::before{
-    content:'';
-    flex:0 0 auto;
-    width:7px;
-    height:7px;
-    border-radius:50%;
-    background:var(--line);
-  }
-  #statusMsg.busy::before{ background:var(--amber); animation:pulse 1.4s ease-in-out infinite; }
-  #statusMsg.err{ color:#f1b7b1; }
-  #statusMsg.err::before{ background:var(--danger); }
-  @keyframes pulse{ 0%,100%{opacity:1;} 50%{opacity:0.3;} }
-
-  /* Technical details */
-  details{ margin-top:14px; }
-  summary{
-    cursor:pointer;
-    font-size:0.9rem;
-    color:var(--muted);
-    list-style:none;
-    width:fit-content;
-    transition:color 0.2s ease;
-  }
-  summary::-webkit-details-marker{ display:none; }
-  summary:hover{ color:var(--text); }
-
-  #logContainer{
-    margin-top:12px;
-    padding:14px;
-    max-height:220px;
-    overflow-y:auto;
-    border:1px solid var(--line);
-    border-radius:10px;
-    font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-    font-size:0.78rem;
-    line-height:1.6;
-    color:var(--muted);
-  }
-  .log-line{ padding:1px 0; word-break:break-word; }
-  .log-line.err{ color:#f1b7b1; }
-
-  /* Result */
-  #outputSection{ display:none; }
-  video{
-    display:block;
-    width:100%;
-    max-height:380px;
-    border-radius:10px;
-    background:#000;
-  }
-
-  .note{
-    margin-top:8px;
-    font-size:0.88rem;
-    color:var(--muted);
-  }
-
-  button:focus-visible, summary:focus-visible, #dropZone:focus-visible{
-    outline:2px solid var(--amber);
-    outline-offset:3px;
-  }
-
-  @media (max-width:640px){
-    .options{ grid-template-columns:1fr; }
-  }
-
-  @media (prefers-reduced-motion: reduce){
-    *{ transition:none !important; animation:none !important; }
-  }
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{--bg:#111214;--surface:#17181b;--line:#26282c;--text:#ececea;--muted:#8d9097;--amber:#e9b35f;--danger:#e5645a;--font:'Instrument Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif}
+html{-webkit-text-size-adjust:100%}
+body{font-family:var(--font);background:var(--bg);color:var(--text);line-height:1.5;min-height:100vh;padding:0 clamp(20px,5vw,48px);-webkit-font-smoothing:antialiased}
+.wrap{max-width:860px;margin:0 auto;padding-bottom:56px}
+button,select,input{font:inherit;color:inherit}
+header{padding:clamp(44px,9vw,88px) 0 clamp(28px,5vw,44px)}
+h1{font-size:clamp(2.6rem,9vw,4.2rem);font-weight:600;letter-spacing:-.045em;line-height:.98;margin-bottom:14px}
+.subtitle{font-size:clamp(1rem,2vw,1.1rem);color:var(--muted);max-width:46ch}
+.block{border:1px solid var(--line);border-radius:14px;padding:clamp(20px,4vw,28px);margin-bottom:16px}
+.block h2{font-size:1.3rem;font-weight:600;letter-spacing:-.015em;line-height:1.2;margin-bottom:6px}
+.sub{color:var(--muted);font-size:.92rem;margin-bottom:18px}
+#dropZone{border:1px dashed #3a3d43;border-radius:12px;padding:clamp(28px,6vw,44px) 20px;text-align:center;cursor:pointer;transition:background .2s,border-color .2s;margin-top:14px}
+#dropZone:hover,#dropZone.active{background:var(--surface);border-color:var(--amber)}
+.drop-title{font-size:1.05rem;font-weight:500;margin-bottom:6px}
+.drop-hint{font-size:.9rem;color:var(--muted)}
+#fileInfo{margin-top:14px;font-size:.95rem;color:var(--muted);word-break:break-all}
+#fileInfo.has-file{color:var(--text)}
+.field-label{display:block;font-size:.88rem;color:var(--muted);margin-bottom:8px}
+select,input[type=text],input[type=number],input[type=search]{width:100%;padding:12px 14px;font-size:1rem;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:10px;outline:none;transition:border-color .2s}
+select{padding-right:40px;appearance:none;-webkit-appearance:none;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%238d9097' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center}
+select:focus,input:focus{border-color:var(--amber)}
+input[type=file]{width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;color:var(--muted)}
+/* Strumenti */
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{padding:7px 14px;border:1px solid var(--line);border-radius:99px;background:none;cursor:pointer;font-size:.88rem;color:var(--muted);transition:all .2s}
+.chip:hover{color:var(--text)}
+.chip.on{border-color:var(--amber);color:var(--amber)}
+.tools{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;max-height:340px;overflow-y:auto;padding:2px}
+.tool{text-align:left;padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:none;cursor:pointer;font-size:.92rem;transition:all .2s}
+.tool:hover{background:var(--surface)}
+.tool.on{border-color:var(--amber);background:var(--surface)}
+.tool small{display:block;color:var(--muted);font-size:.75rem}
+.empty{color:var(--muted);font-size:.92rem;padding:8px 2px}
+/* Impostazioni */
+.fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:16px;margin-bottom:6px}
+.fields:empty{display:none}
+#second{margin-bottom:16px}
+.btn{display:block;width:100%;padding:16px 22px;background:var(--amber);color:#16130c;border:1px solid var(--amber);border-radius:10px;font-weight:600;font-size:1.05rem;cursor:pointer;text-align:center;text-decoration:none;transition:filter .2s,transform .2s}
+.btn:hover:not(:disabled){filter:brightness(1.08);transform:translateY(-1px)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.ghost{background:none;color:var(--text);border-color:var(--line);margin-top:10px}
+#runBtn{margin-top:20px}
+.progress{height:4px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:22px}
+#progressFill{width:0;height:100%;background:var(--amber);transition:width .2s}
+#statusMsg{display:flex;align-items:center;gap:10px;margin-top:14px;min-height:22px;font-size:.92rem;color:var(--muted)}
+#statusMsg::before{content:'';flex:0 0 auto;width:7px;height:7px;border-radius:50%;background:var(--line)}
+#statusMsg.busy::before{background:var(--amber);animation:pulse 1.4s ease-in-out infinite}
+#statusMsg.err{color:#f1b7b1}
+#statusMsg.err::before{background:var(--danger)}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+details{margin-top:14px}
+summary{cursor:pointer;font-size:.9rem;color:var(--muted);list-style:none;width:fit-content}
+summary::-webkit-details-marker{display:none}
+summary:hover{color:var(--text)}
+#logContainer{margin-top:12px;padding:14px;max-height:220px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.78rem;line-height:1.6;color:var(--muted)}
+.log-line{word-break:break-word}.log-line.err{color:#f1b7b1}
+.note{margin-top:14px;font-size:.88rem;color:var(--muted)}
+#outputSection{display:none}
+#outputSection video,#outputSection img{display:block;width:100%;max-height:380px;object-fit:contain;border-radius:10px;background:#000}
+#outputSection audio{width:100%}
+pre{white-space:pre-wrap;word-break:break-word;font-size:.82rem;color:var(--muted);border:1px solid var(--line);border-radius:10px;padding:14px;max-height:320px;overflow:auto}
+.res{margin-bottom:6px}.res p{color:var(--muted);font-size:.92rem;margin-bottom:10px}
+button:focus-visible,summary:focus-visible,#dropZone:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
-
 <body>
 <div class="wrap">
 
 <header>
   <h1>Mp4Pure</h1>
-  <p class="subtitle">Converti qualsiasi video in un mp4 che si apre su tutti i dispositivi.</p>
+  <p class="subtitle" id="sub">Il laboratorio video nel browser. Tutto sul tuo dispositivo.</p>
 </header>
 
 <div class="block">
   <h2>Video</h2>
-  <div id="dropZone" role="button" tabindex="0" aria-label="Scegli un video da convertire">
+  <div id="dropZone" role="button" tabindex="0" aria-label="Scegli un video">
     <p class="drop-title">Trascina qui un video o clicca per sceglierlo</p>
-    <p class="drop-hint">mp4, mkv, avi, mov, webm e altri formati</p>
+    <p class="drop-hint">mp4, mkv, avi, mov, webm, anche solo audio</p>
   </div>
   <input type="file" id="fileInput" accept="video/*,audio/*,.mkv,.avi,.wmv,.flv,.ts,.m2ts,.mts,.3gp,.ogv" hidden>
   <div id="fileInfo">Nessun file selezionato</div>
 </div>
 
 <div class="block">
-  <h2>Impostazioni</h2>
-  <div class="options">
-    <div>
-      <label class="field-label" for="compatPreset">Compatibilità</label>
-      <select id="compatPreset">
-        <option value="baseline">Dispositivi datati</option>
-        <option value="main">Standard</option>
-        <option value="high">Alta qualità</option>
-      </select>
-    </div>
-    <div>
-      <label class="field-label" for="scaleSelect">Larghezza massima</label>
-      <select id="scaleSelect">
-        <option value="none">Originale</option>
-        <option value="640">640 px (SD)</option>
-        <option value="854">854 px (480p)</option>
-        <option value="1280">1280 px (720p)</option>
-      </select>
-    </div>
-    <div>
-      <label class="field-label" for="bitrateSelect">Bitrate video</label>
-      <select id="bitrateSelect">
-        <option value="1M">1 Mbit/s, bilanciato</option>
-        <option value="768k">768 kbit/s, più leggero</option>
-        <option value="1.5M">1,5 Mbit/s, migliore</option>
-        <option value="2M">2 Mbit/s, alto</option>
-      </select>
-    </div>
+  <h2>Strumenti</h2>
+  <input type="search" id="q" placeholder="Cerca uno strumento (es. fluido, audio, gif, zip…)" aria-label="Cerca strumento">
+  <div class="chips" id="chips"></div>
+  <div class="tools" id="tools"></div>
+</div>
+
+<div class="block">
+  <h2 id="tTitle">Scegli uno strumento</h2>
+  <p class="sub" id="tDesc">Seleziona sopra cosa vuoi fare con il video.</p>
+  <div id="second" hidden>
+    <label class="field-label" for="f2" id="f2Label">File aggiuntivo</label>
+    <input type="file" id="f2">
   </div>
-
-  <button id="convertBtn" class="btn" disabled>Converti</button>
-
+  <div class="fields" id="fields"></div>
+  <button id="runBtn" class="btn" disabled>Avvia</button>
+  <button id="stopBtn" class="btn ghost" hidden>Annulla</button>
   <div class="progress"><div id="progressFill"></div></div>
   <div id="statusMsg">Pronto</div>
-
-  <details>
-    <summary>Dettagli tecnici</summary>
-    <div id="logContainer"></div>
-  </details>
-
-  <p class="note">Tutto avviene sul tuo dispositivo: nessun file viene caricato online. La prima conversione scarica il motore di codifica (circa 31 MB).</p>
+  <details><summary>Dettagli tecnici</summary><div id="logContainer"></div></details>
+  <p class="note">Nessun file viene caricato online. La prima elaborazione scarica il motore ffmpeg (circa 31 MB). Con file molto grandi (oltre 700 MB) il browser può esaurire la memoria.</p>
 </div>
 
 <div class="block" id="outputSection">
   <h2>Risultato</h2>
-  <video id="outputVideo" controls playsinline></video>
-  <button id="downloadBtn" class="btn">Scarica mp4</button>
+  <div id="out"></div>
 </div>
 
 </div>
@@ -319,222 +128,249 @@
 <script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
 <script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
 <script>
-  const { FFmpeg } = FFmpegWASM;
-  const { fetchFile, toBlobURL } = FFmpegUtil;
+const {FFmpeg}=FFmpegWASM,{fetchFile,toBlobURL}=FFmpegUtil,$=id=>document.getElementById(id);
 
-  // DOM
-  const dropZone = document.getElementById('dropZone');
-  const fileInput = document.getElementById('fileInput');
-  const fileInfoDiv = document.getElementById('fileInfo');
-  const convertBtn = document.getElementById('convertBtn');
-  const progressFill = document.getElementById('progressFill');
-  const statusMsg = document.getElementById('statusMsg');
-  const logContainer = document.getElementById('logContainer');
-  const outputSection = document.getElementById('outputSection');
-  const outputVideo = document.getElementById('outputVideo');
-  const downloadBtn = document.getElementById('downloadBtn');
-  const compatPreset = document.getElementById('compatPreset');
-  const scaleSelect = document.getElementById('scaleSelect');
-  const bitrateSelect = document.getElementById('bitrateSelect');
+/* ---------- helper per i comandi ---------- */
+const vf=f=>['-vf',f],vid=(crf=20)=>['-c:v','libx264','-preset','veryfast','-crf',''+crf,'-pix_fmt','yuv420p'],
+aac=['-c:a','aac','-b:a','128k'],mp4=['-movflags','+faststart'],cp=['-c:v','copy'],
+fx=(f,crf)=>({a:[...vf(f),...vid(crf),...aac,...mp4],o:'o.mp4'}),
+af=(f)=>({a:[...cp,'-af',f,...aac,...mp4],o:'o.mp4'}),
+D=c=>{if(!c.dur)throw Error('Durata del video non rilevata');return c.dur},
+tempo=s=>{let r=s,p=[];while(r>2){p.push(2);r/=2}while(r<.5){p.push(.5);r/=.5}p.push(r);return p.map(x=>'atempo='+x).join(',')},
+RATIO=['1920:1080|16:9 orizzontale','1080:1920|9:16 verticale','1080:1080|1:1 quadrato','1440:1080|4:3','1080:1350|4:5'],
+POS=['W-w-20:H-h-20|In basso a destra','20:H-h-20|In basso a sinistra','W-w-20:20|In alto a destra','20:20|In alto a sinistra','(W-w)/2:(H-h)/2|Al centro'],
+FPS=['15','24','25','30','50','60'];
 
-  let selectedFile = null;
-  let ffmpeg = null;
-  let ffmpegLoaded = false;
-  let progressBound = false;
-  let isConverting = false;
+/* ---------- catalogo strumenti ---------- */
+const TOOLS=[];
+const T=(id,c,n,d,f,r,need)=>TOOLS.push({id,c,n,d,f,r,need});
 
-  function setStatus(msg, state) {
-    statusMsg.textContent = msg;
-    statusMsg.className = state || '';
+// CONVERTI
+T('mp4','Converti','MP4 compatibile','Converte in H.264/AAC, apribile su tutti i dispositivi.',[['p','Compatibilità','main',['baseline|Dispositivi datati','main|Standard','high|Alta qualità']],['b','Bitrate','1M',['768k|768 kbit/s','1M|1 Mbit/s','1.5M|1,5 Mbit/s','2M|2 Mbit/s','4M|4 Mbit/s']],['w','Larghezza max','0',['0|Originale','640','854','1280','1920']]],
+ v=>({a:[...(+v.w?vf(`scale='min(${v.w},iw)':-2:flags=lanczos`):[]),'-c:v','libx264','-preset','veryfast','-profile:v',v.p,'-pix_fmt','yuv420p','-b:v',v.b,...aac,...mp4],o:'o.mp4'}));
+T('webm','Converti','WebM (VP9)','Formato aperto, ottimo per il web.',[['q','Qualità (CRF, più basso = meglio)','32',['24','28','32','36']]],
+ v=>({a:['-c:v','libvpx-vp9','-crf',v.q,'-b:v','0','-deadline','realtime','-cpu-used','8','-c:a','libopus'],o:'o.webm'}));
+T('hevc','Converti','H.265 / HEVC','File più piccoli a parità di qualità.',[['q','Qualità (CRF)','28',['24','26','28','30','32']]],
+ v=>({a:['-c:v','libx265','-preset','veryfast','-crf',v.q,'-tag:v','hvc1','-pix_fmt','yuv420p',...aac,...mp4],o:'o.mp4'}));
+T('gif','Converti','Video in GIF','GIF animata con palette ottimizzata.',[['fps','FPS','12',['8','10','12','15','20']],['w','Larghezza px','480',['320','480','640','800']]],
+ v=>({a:['-vf',`fps=${v.fps},scale=${v.w}:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse`,'-loop','0'],o:'o.gif'}));
+T('remux','Converti','Cambia contenitore','Cambia formato senza ricodificare, istantaneo.',[['e','Nuovo formato','mkv',['mp4','mkv','mov','webm']]],
+ v=>({a:['-c','copy'],o:'o.'+v.e}));
+T('comprimi','Converti','Comprimi','Riduce il peso del file.',[['q','Compressione','28',['24|Leggera','28|Media','32|Forte','36|Estrema']],['w','Larghezza max','1280',['0|Originale','640','854','1280','1920']]],
+ v=>({a:[...(+v.w?vf(`scale='min(${v.w},iw)':-2`):[]),...vid(v.q),'-c:a','aac','-b:a','96k',...mp4],o:'o.mp4'}));
+T('target','Converti','Peso massimo in MB','Calcola il bitrate per restare sotto una dimensione.',[['mb','Dimensione massima (MB)','10',['8|8 MB (Discord)','10','16|16 MB (WhatsApp)','25|25 MB (email)','50']]],
+ (v,c)=>{const k=Math.floor(v.mb*8000/D(c)-128);if(k<50)throw Error('Il limite è troppo basso per questa durata');return{a:['-c:v','libx264','-preset','veryfast','-b:v',k+'k','-maxrate',k+'k','-bufsize',2*k+'k','-pix_fmt','yuv420p','-c:a','aac','-b:a','128k',...mp4],o:'o.mp4'}});
+
+// RISOLUZIONE
+T('down','Risoluzione','Downscale','Riduce la risoluzione.',[['h','Altezza','480',['144','240','360','480','720','1080']]],v=>fx(`scale=-2:${v.h}:flags=lanczos`,23));
+T('up','Risoluzione','Upscale x2 / x3 / x4','Ingrandisce con Lanczos e nitidezza.',[['k','Fattore','2',['2','3','4']],['s','Nitidezza','1',['1|Sì','0|No']]],v=>fx(`scale=iw*${v.k}:ih*${v.k}:flags=lanczos`+(+v.s?',unsharp=5:5:0.8:5:5:0.3':''),18));
+T('up2','Risoluzione','Upscale a risoluzione','Porta il video a 720p, 1080p, 2K o 4K.',[['h','Altezza','1080',['720','1080','1440','2160']]],v=>fx(`scale=-2:${v.h}:flags=lanczos,unsharp=5:5:0.8:5:5:0.3`,18));
+T('scala','Risoluzione','Scala personalizzata','Imposta larghezza e altezza. Usa -2 per il calcolo automatico.',[['w','Larghezza','1280'],['h','Altezza','-2']],v=>fx(`scale=${v.w}:${v.h}:flags=lanczos`));
+T('pad','Risoluzione','Cambia proporzioni (bande)','Adatta a un formato senza tagliare, con bande o sfondo sfocato.',[['r','Formato','1080:1920',RATIO],['s','Sfondo','blur',['blur|Sfocato','black|Nero','white|Bianco']]],
+ v=>{const[W,H]=v.r.split(':');if(v.s=='blur')return{a:['-filter_complex',`[0:v]split[a][b];[a]scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H},boxblur=25[bg];[b]scale=${W}:${H}:force_original_aspect_ratio=decrease[fg];[bg][fg]overlay=(W-w)/2:(H-h)/2[v]`,'-map','[v]','-map','0:a?',...vid(),...aac,...mp4],o:'o.mp4'};
+ return fx(`scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2:color=${v.s}`)});
+T('cropr','Risoluzione','Ritaglia a proporzione','Riempie il formato tagliando i bordi.',[['r','Formato','1080:1920',RATIO]],v=>{const[W,H]=v.r.split(':');return fx(`scale=${W}:${H}:force_original_aspect_ratio=increase,crop=${W}:${H}`)});
+
+// FLUIDITÀ
+T('mci','Fluidità','Interpolazione fluida','Crea fotogrammi intermedi (lenta, qualità migliore).',[['f','FPS di arrivo','60',['30','48','60']]],v=>({...fx(`minterpolate=fps=${v.f}:mi_mode=mci:mc_mode=aobmc:vsbmc=1`)}));
+T('blend','Fluidità','Aumenta FPS (blend)','Fluidità più veloce con miscelazione dei frame.',[['f','FPS di arrivo','60',['30','48','60']]],v=>fx(`framerate=fps=${v.f}`));
+T('fps','Fluidità','Cambia FPS','Porta il video a un numero di fotogrammi al secondo.',[['f','FPS','30',FPS]],v=>fx(`fps=${v.f}`));
+T('slowmo','Fluidità','Slow motion fluido','Rallenta e interpola, senza scatti. Audio rimosso.',[['k','Rallentamento','4',['2|2x più lento','4|4x più lento','8|8x più lento']],['f','FPS di arrivo','60',['30','60']]],
+ v=>({a:['-vf',`setpts=${v.k}*PTS,minterpolate=fps=${v.f}:mi_mode=mci:mc_mode=aobmc:vsbmc=1`,'-an',...vid(),...mp4],o:'o.mp4'}));
+
+// TEMPO
+T('speed','Tempo','Velocità','Accelera o rallenta, audio compreso.',[['s','Velocità','2',['0.25','0.5','0.75','1.25','1.5','2','4','8']]],v=>({a:['-vf',`setpts=PTS/${v.s}`,'-af',tempo(+v.s),...vid(),...aac,...mp4],o:'o.mp4'}));
+T('rev','Tempo','Inverti (al contrario)','Riproduce il video al contrario. Consigliato per clip brevi.',[],()=>({a:['-vf','reverse','-af','areverse',...vid(),...aac,...mp4],o:'o.mp4'}));
+T('boom','Tempo','Boomerang','Avanti e indietro, in sequenza.',[],()=>({a:['-filter_complex','[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1:a=0[v]','-map','[v]','-an',...vid(),...mp4],o:'o.mp4'}));
+T('loop','Tempo','Ripeti (loop)','Ripete il video più volte, senza ricodificare.',[['n','Ripetizioni totali','3',['2','3','4','5','10']]],(v,c)=>({pre:['-stream_loop',''+(v.n-1)],a:['-c','copy'],o:'o.'+c.ext}));
+T('cut','Tempo','Taglia','Tieni solo un intervallo, in secondi.',[['s','Inizio (s)','0'],['e','Fine (s)','10'],['m','Modalità','p',['p|Preciso (ricodifica)','f|Veloce (copia)']]],
+ (v,c)=>{const s=+v.s,e=+v.e;if(!(e>s))throw Error('La fine deve venire dopo l\'inizio');return v.m=='f'?{pre:['-ss',''+s],a:['-t',''+(e-s),'-c','copy'],o:'o.'+c.ext}:{a:['-ss',''+s,'-to',''+e,...vid(),...aac,...mp4],o:'o.mp4'}});
+T('split','Tempo','Dividi in parti (ZIP)','Spezza il video in segmenti di durata fissa.',[['s','Secondi per parte','30',['10','15','30','60','120','300']]],
+ (v,c)=>({a:['-map','0','-c','copy','-f','segment','-segment_time',v.s,'-reset_timestamps','1','seg_%03d.'+c.ext],z:'seg_'}));
+
+// AUDIO
+T('aud','Audio','Estrai audio','Separa la traccia audio in vari formati.',[['e','Formato','mp3',['mp3','m4a','wav','flac','ogg','opus']],['b','Bitrate (kbit/s)','192',['128','192','256','320']]],
+ v=>{const C={mp3:'libmp3lame',m4a:'aac',wav:'pcm_s16le',flac:'flac',ogg:'libvorbis',opus:'libopus'};return{a:['-vn','-c:a',C[v.e],...(/wav|flac/.test(v.e)?[]:['-b:a',v.b+'k'])],o:'o.'+v.e}});
+T('mute','Audio','Rimuovi audio','Video muto, senza ricodificare.',[],(v,c)=>({a:['-an','-c:v','copy'],o:'o.'+c.ext}));
+T('norm','Audio','Normalizza volume','Livella il volume allo standard di streaming.',[],()=>af('loudnorm=I=-16:TP=-1.5:LRA=11'));
+T('vol','Audio','Cambia volume','Alza o abbassa in decibel.',[['d','dB','6',['-12','-6','-3','3','6','10','15']]],v=>af(`volume=${v.d}dB`));
+T('fade','Audio','Dissolvenza in/out','Entrata e uscita graduale di video e audio.',[['d','Durata (s)','2',['1','2','3','5']]],
+ (v,c)=>{const d=+v.d,t=D(c);if(t<=2*d)throw Error('Video troppo corto per questa dissolvenza');return{a:['-vf',`fade=t=in:st=0:d=${d},fade=t=out:st=${t-d}:d=${d}`,'-af',`afade=t=in:d=${d},afade=t=out:st=${t-d}:d=${d}`,...vid(),...aac,...mp4],o:'o.mp4'}});
+T('karaoke','Audio','Rimuovi la voce','Attenua la voce centrale (funziona sugli stereo).',[],()=>af('pan=stereo|c0=c0-c1|c1=c1-c0'));
+T('voce','Audio','Migliora la voce','Taglia rumori di fondo, comprime e normalizza.',[],()=>af('highpass=f=80,lowpass=f=12000,afftdn=nf=-25,acompressor,loudnorm=I=-16'));
+T('denaud','Audio','Riduci rumore audio','Toglie fruscio e ronzio.',[['n','Intensità','-30',['-20|Forte','-30|Media','-40|Leggera']]],v=>af(`afftdn=nf=${v.n}`));
+T('sil','Audio','Rimuovi i silenzi','Estrae solo l\'audio tagliando le pause.',[['t','Soglia (dB)','-40',['-30','-40','-50']]],v=>({a:['-vn','-af',`silenceremove=stop_periods=-1:stop_duration=1:stop_threshold=${v.t}dB`,'-c:a','libmp3lame','-b:a','192k'],o:'o.mp3'}));
+T('repl','Audio','Sostituisci audio','Metti un\'altra traccia al posto dell\'audio originale.',[],()=>({a:['-map','0:v:0','-map','1:a:0',...cp,...aac,'-shortest',...mp4],o:'o.mp4'}),'audio');
+T('mix','Audio','Musica di sottofondo','Mixa una traccia sopra l\'audio originale (il video deve avere audio).',[['v','Volume musica %','30',['15','30','50','80']]],
+ v=>({a:['-filter_complex',`[1:a]volume=${v.v/100}[m];[0:a][m]amix=inputs=2:duration=first:dropout_transition=0[a]`,'-map','0:v','-map','[a]',...cp,...aac,...mp4],o:'o.mp4'}),'audio');
+T('waves','Audio','Onde sonore in video','Trasforma un audio in video con le onde animate.',[],()=>({a:['-filter_complex','[0:a]showwaves=s=1280x720:mode=cline:colors=0xe9b35f,format=yuv420p[v]','-map','[v]','-map','0:a',...vid(),...aac,...mp4],o:'o.mp4'}));
+
+// IMMAGINE E COLORE
+T('eq','Colore','Luminosità e colori','Luminosità, contrasto, saturazione e gamma.',[['b','Luminosità (-0.5 / 0.5)','0'],['c','Contrasto','1'],['s','Saturazione','1'],['g','Gamma','1']],v=>fx(`eq=brightness=${v.b}:contrast=${v.c}:saturation=${v.s}:gamma=${v.g}`));
+T('bn','Colore','Bianco e nero','',[],()=>fx('hue=s=0'));
+T('sepia','Colore','Seppia','',[],()=>fx('colorchannelmixer=.393:.769:.189:0:.349:.686:.168:0:.272:.534:.131'));
+T('neg','Colore','Negativo','Inverte i colori.',[],()=>fx('negate'));
+T('sharp','Colore','Nitidezza','Rende l\'immagine più definita.',[['a','Forza','1',['0.5','1','1.5','2']]],v=>fx(`unsharp=5:5:${v.a}:5:5:0`));
+T('blur','Colore','Sfocatura','',[['s','Intensità','6',['2','4','6','10','20']]],v=>fx(`gblur=sigma=${v.s}`));
+T('dnv','Colore','Riduci rumore video','Pulisce la grana, utile con poca luce.',[['n','Forza','4:3:6:4.5',['2:1:2:3|Leggera','4:3:6:4.5|Media','8:6:10:8|Forte']]],v=>fx(`hqdn3d=${v.n}`));
+T('stab','Colore','Stabilizza','Riduce le vibrazioni delle riprese a mano.',[],()=>fx('deshake'));
+T('rot','Colore','Ruota e specchia','',[['t','Operazione','transpose=1',['transpose=1|Ruota 90° orario','transpose=2|Ruota 90° antiorario','transpose=1,transpose=1|Ruota 180°','hflip|Specchio orizzontale','vflip|Specchio verticale']]],v=>fx(v.t));
+T('enh','Colore','Migliora qualità','Denoise, nitidezza e colori più vivi in un colpo solo.',[],()=>fx('hqdn3d=3:2:4:3,unsharp=5:5:0.8:5:5:0,eq=contrast=1.05:saturation=1.1',18));
+
+// UNISCI E SOVRAPPONI
+T('wm','Unisci','Watermark (logo)','Sovrappone un\'immagine al video.',[['p','Posizione','W-w-20:H-h-20',POS],['w','Larghezza logo px','160']],
+ v=>({a:['-filter_complex',`[1:v]scale=${v.w}:-1[w];[0:v][w]overlay=${v.p}[v]`,'-map','[v]','-map','0:a?',...vid(),...aac,...mp4],o:'o.mp4'}),'image');
+T('pip','Unisci','Picture in picture','Un secondo video in un angolo.',[['p','Posizione','W-w-20:H-h-20',POS],['k','Dimensione %','25',['15','25','33','50']]],
+ v=>({a:['-filter_complex',`[1:v]scale=iw*${v.k/100}:-2[p];[0:v][p]overlay=${v.p}:shortest=1[v]`,'-map','[v]','-map','0:a?',...vid(),...aac,...mp4],o:'o.mp4'}),'video');
+T('hstack','Unisci','Affianca due video','Uno accanto all\'altro, stessa altezza.',[],
+ ()=>({a:['-filter_complex','[0:v]scale=-2:720[a];[1:v]scale=-2:720[b];[a][b]hstack=inputs=2:shortest=1[v]','-map','[v]','-map','0:a?',...vid(),...aac,...mp4],o:'o.mp4'}),'video');
+T('concat','Unisci','Unisci in sequenza','Mette il secondo video dopo il primo.',[['a','Con audio','1',['1|Sì (entrambi hanno audio)','0|No']]],
+ (v,c)=>{const W=(c.w||1280)&~1,H=(c.h||720)&~1,n=i=>`[${i}:v]scale=${W}:${H}:force_original_aspect_ratio=decrease,pad=${W}:${H}:(ow-iw)/2:(oh-ih)/2,setsar=1,fps=30[v${i}];`;
+ return +v.a?{a:['-filter_complex',n(0)+n(1)+'[v0][0:a][v1][1:a]concat=n=2:v=1:a=1[v][a]','-map','[v]','-map','[a]',...vid(),...aac,...mp4],o:'o.mp4'}:{a:['-filter_complex',n(0)+n(1)+'[v0][v1]concat=n=2:v=1:a=0[v]','-map','[v]',...vid(),...mp4],o:'o.mp4'}},'video');
+
+// FRAME
+T('frames','Frame','Tutti i frame in ZIP','Estrae ogni fotogramma come immagine e li comprime in uno ZIP.',[['e','Formato','jpg',['jpg','png']],['f','Frame al secondo (0 = tutti)','0']],
+ v=>({a:[...(+v.f>0?vf(`fps=${v.f}`):[]),'-vsync','0',...(v.e=='jpg'?['-q:v','2']:[]),`fr_%05d.${v.e}`],z:'fr_'}));
+T('frame1','Frame','Estrai un frame','Salva un singolo fotogramma.',[['t','Secondo','0'],['e','Formato','png',['png','jpg']]],v=>({pre:['-ss',v.t],a:['-frames:v','1'],o:'o.'+v.e}));
+T('frameN','Frame','Un frame ogni N secondi (ZIP)','Per avere una selezione di immagini del video.',[['n','Ogni N secondi','5',['1','2','5','10','30','60']]],v=>({a:[...vf(`fps=1/${v.n}`),'-q:v','2','fr_%05d.jpg'],z:'fr_'}));
+T('keyf','Frame','Solo fotogrammi chiave (ZIP)','Estrae i frame I, i più nitidi.',[],()=>({a:['-vf',"select='eq(pict_type,I)'",'-vsync','vfr','-q:v','2','kf_%05d.jpg'],z:'kf_'}));
+T('sheet','Frame','Foglio contatti','Una griglia di miniature dell\'intero video.',[['c','Colonne','5',['3','4','5','6']],['r','Righe','4',['3','4','5','6']]],
+ (v,c)=>({a:['-vf',`fps=${((v.c*v.r)/D(c)).toFixed(5)},scale=320:-1,tile=${v.c}x${v.r}`,'-frames:v','1','-q:v','2'],o:'o.jpg'}));
+
+// UTILITÀ
+T('info','Utilità','Informazioni sul file','Mostra codec, durata, risoluzione e tracce.',[],()=>({info:1}));
+T('meta','Utilità','Rimuovi metadati','Toglie titolo, GPS e altri dati nascosti, senza ricodificare.',[],(v,c)=>({a:['-map_metadata','-1','-c','copy'],o:'o.'+c.ext}));
+
+/* ---------- ZIP (senza librerie, store) ---------- */
+const crcT=(()=>{const t=[];for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xedb88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=d=>{let c=-1;for(let i=0;i<d.length;i++)c=crcT[(c^d[i])&255]^(c>>>8);return(c^-1)>>>0};
+function makeZip(fs){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const f of fs){const n=enc.encode(f.name),crc=crc32(f.data),len=f.data.length;
+  const L=new DataView(new ArrayBuffer(30));L.setUint32(0,0x04034b50,true);L.setUint16(4,20,true);L.setUint16(6,0x800,true);L.setUint16(12,0x21,true);L.setUint32(14,crc,true);L.setUint32(18,len,true);L.setUint32(22,len,true);L.setUint16(26,n.length,true);
+  parts.push(L.buffer,n,f.data);
+  const C=new DataView(new ArrayBuffer(46));C.setUint32(0,0x02014b50,true);C.setUint16(4,20,true);C.setUint16(6,20,true);C.setUint16(8,0x800,true);C.setUint16(14,0x21,true);C.setUint32(16,crc,true);C.setUint32(20,len,true);C.setUint32(24,len,true);C.setUint16(28,n.length,true);C.setUint32(42,off,true);
+  cen.push(C.buffer,n);off+=30+n.length+len}
+ const cs=cen.reduce((s,b)=>s+b.byteLength,0),E=new DataView(new ArrayBuffer(22));E.setUint32(0,0x06054b50,true);E.setUint16(8,fs.length,true);E.setUint16(10,fs.length,true);E.setUint32(12,cs,true);E.setUint32(16,off,true);
+ return new Blob([...parts,...cen,E.buffer],{type:'application/zip'})}
+
+/* ---------- stato e interfaccia ---------- */
+let file=null,file2=null,cur=null,cat='Tutti',ffmpeg=null,loaded=false,busy=false,logBuf=[],lastUrl=null;
+const logC=$('logContainer'),st=$('statusMsg');
+const setStatus=(m,s)=>{st.textContent=m;st.className=s||''};
+function addLog(m,err){const l=document.createElement('div');l.className='log-line'+(err?' err':'');l.textContent=m;logC.appendChild(l);logC.scrollTop=logC.scrollHeight;if(err)setStatus(m,'err')}
+const say=m=>{addLog(m);setStatus(m,'busy')};
+$('sub').textContent=`Il laboratorio video nel browser: ${TOOLS.length} strumenti, tutto sul tuo dispositivo.`;
+
+const cats=['Tutti',...new Set(TOOLS.map(t=>t.c))];
+function drawTools(){
+ $('chips').innerHTML='';cats.forEach(c=>{const b=document.createElement('button');b.className='chip'+(c==cat?' on':'');b.textContent=c;b.onclick=()=>{cat=c;drawTools()};$('chips').appendChild(b)});
+ const q=$('q').value.trim().toLowerCase(),box=$('tools');box.innerHTML='';
+ const list=TOOLS.filter(t=>(cat=='Tutti'||t.c==cat)&&(!q||(t.n+' '+t.d+' '+t.c).toLowerCase().includes(q)));
+ if(!list.length)box.innerHTML='<p class="empty">Nessuno strumento trovato.</p>';
+ list.forEach(t=>{const b=document.createElement('button');b.className='tool'+(cur==t?' on':'');b.innerHTML=`${t.n}<small>${t.c}</small>`;b.onclick=()=>pick(t);box.appendChild(b)});
+}
+$('q').oninput=drawTools;
+
+function pick(t){
+ cur=t;$('tTitle').textContent=t.n;$('tDesc').textContent=t.d||'Nessuna impostazione necessaria.';
+ const fl=$('fields');fl.innerHTML='';
+ t.f.forEach(([k,l,d,o])=>{const w=document.createElement('div'),lab=document.createElement('label');lab.className='field-label';lab.textContent=l;let e;
+  if(o){e=document.createElement('select');o.forEach(x=>{const[v,t2]=x.split('|'),op=document.createElement('option');op.value=v;op.textContent=t2||v;e.appendChild(op)});e.value=d}
+  else{e=document.createElement('input');e.type='text';e.value=d}
+  e.dataset.k=k;lab.htmlFor=e.id='fld_'+k;w.append(lab,e);fl.appendChild(w)});
+ const s=$('second');s.hidden=!t.need;file2=null;$('f2').value='';
+ if(t.need){const N={audio:['audio/*,video/*','Traccia audio (mp3, wav, m4a…)'],image:['image/*','Immagine del logo (png con sfondo trasparente è l\'ideale)'],video:['video/*,.mkv','Secondo video']}[t.need];$('f2').accept=N[0];$('f2Label').textContent=N[1]}
+ drawTools();refresh();
+}
+function refresh(){$('runBtn').disabled=busy||!file||!cur||(cur.need&&!file2);$('runBtn').textContent=cur?'Avvia: '+cur.n:'Avvia'}
+
+/* file */
+const EXT=/\.(mp4|mkv|avi|mov|webm|m4v|wmv|flv|ts|m2ts|mts|3gp|ogv|mp3|wav|m4a|flac|ogg|opus|aac)$/i;
+function handleFile(f){
+ if(!f||!(f.type.startsWith('video/')||f.type.startsWith('audio/')||EXT.test(f.name))){addLog('File non valido: scegli un video o un audio',true);return}
+ file=f;$('fileInfo').className='has-file';$('fileInfo').textContent=`${f.name} · ${(f.size/1048576).toFixed(2)} MB`;
+ if(f.size>700*1048576)addLog('Sopra i 700 MB il browser può esaurire la memoria: meglio una clip più piccola',true);
+ setStatus('Pronto');$('progressFill').style.width='0%';refresh();
+}
+const dz=$('dropZone');
+dz.onclick=()=>$('fileInput').click();
+dz.onkeydown=e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();$('fileInput').click()}};
+dz.ondragover=e=>{e.preventDefault();dz.classList.add('active')};
+dz.ondragleave=()=>dz.classList.remove('active');
+dz.ondrop=e=>{e.preventDefault();dz.classList.remove('active');if(e.dataTransfer.files.length)handleFile(e.dataTransfer.files[0])};
+$('fileInput').onchange=e=>{if(e.target.files.length)handleFile(e.target.files[0])};
+$('f2').onchange=e=>{file2=e.target.files[0]||null;refresh()};
+
+/* ffmpeg */
+async function load(){
+ if(loaded&&ffmpeg)return;
+ say('Scarico il motore ffmpeg (circa 31 MB)…');
+ ffmpeg=new FFmpeg();
+ const base='https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm',fb='https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd';
+ ffmpeg.on('log',({message})=>{logBuf.push(message);const m=message.match(/time=(\d+:\d+:\d+\.\d+)/);if(m)say('Elaborazione… '+m[1]);else addLog(message)});
+ ffmpeg.on('progress',({progress:p})=>{const n=Math.round(p*100);if(n>0&&n<=100){$('progressFill').style.width=n+'%';setStatus('Elaborazione in corso… '+n+'%','busy')}});
+ try{await ffmpeg.load({classWorkerURL:await toBlobURL(`${fb}/814.ffmpeg.js`,'text/javascript'),coreURL:await toBlobURL(`${base}/ffmpeg-core.js`,'text/javascript'),wasmURL:await toBlobURL(`${base}/ffmpeg-core.wasm`,'application/wasm')});loaded=true;say('Motore pronto')}
+ catch(e){ffmpeg=null;addLog('Errore nel caricamento del motore: '+e.message+'. Controlla la connessione e che la pagina sia in HTTPS.',true);throw e}
+}
+const safeExt=n=>{const e=(n.split('.').pop()||'').toLowerCase();return /^[a-z0-9]{2,5}$/.test(e)?e:'mp4'};
+const secs=(h,m,s)=>+h*3600+ +m*60+ +s;
+
+async function probe(i){
+ logBuf=[];await ffmpeg.exec(['-i',i]);const t=logBuf.join('\n'),d=t.match(/Duration:\s*(\d+):(\d+):(\d+\.?\d*)/),s=t.match(/, (\d{2,5})x(\d{2,5})/);
+ return{dur:d?secs(d[1],d[2],d[3]):0,w:s?+s[1]:0,h:s?+s[2]:0,text:t};
+}
+function show(blob,name){
+ const out=$('out'),ext=name.split('.').pop();if(lastUrl)URL.revokeObjectURL(lastUrl);const url=lastUrl=URL.createObjectURL(blob);
+ out.innerHTML='';let el;
+ if(/^(mp4|webm|mkv|mov)$/.test(ext)){el=document.createElement('video');el.controls=true;el.playsInline=true;el.src=url}
+ else if(/^(mp3|m4a|wav|flac|ogg|opus)$/.test(ext)){el=document.createElement('audio');el.controls=true;el.src=url}
+ else if(/^(png|jpg|gif)$/.test(ext)){el=document.createElement('img');el.src=url;el.alt='Risultato'}
+ if(el)out.appendChild(el);
+ const a=document.createElement('a');a.className='btn';a.style.marginTop='16px';a.href=url;a.download=name;a.textContent=`Scarica ${name} · ${(blob.size/1048576).toFixed(2)} MB`;out.appendChild(a);
+ $('outputSection').style.display='block';$('outputSection').scrollIntoView({behavior:'smooth',block:'nearest'});
+}
+
+async function run(){
+ if(busy||!file||!cur)return;
+ const t=cur,v={};document.querySelectorAll('#fields [data-k]').forEach(e=>v[e.dataset.k]=e.value.trim());
+ busy=true;refresh();$('stopBtn').hidden=false;$('progressFill').style.width='0%';$('outputSection').style.display='none';
+ const clean=file.name.replace(/\.[^/.]+$/,'')||'video',made=[];
+ try{
+  await load();
+  const ext=safeExt(file.name),i='in.'+ext,j=file2?'in2.'+safeExt(file2.name):null;
+  say('Carico il file in memoria…');
+  await ffmpeg.writeFile(i,await fetchFile(file));made.push(i);
+  if(t.need&&file2){await ffmpeg.writeFile(j,await fetchFile(file2));made.push(j)}
+  const info=await probe(i),c={i,j,ext,dur:info.dur,w:info.w,h:info.h};
+  const r=t.r(v,c);
+  if(r.info){$('out').innerHTML='';const pre=document.createElement('pre');pre.textContent=info.text.split('\n').filter(l=>/Input|Duration|Stream|Metadata|title|encoder|creation|major_brand/i.test(l)).join('\n')||info.text;$('out').appendChild(pre);$('outputSection').style.display='block';setStatus('Fatto');return}
+  const args=[...(r.pre||[]),'-i',i,...(t.need?['-i',j]:[]),...r.a,'-y'];
+  if(r.o){args.push(r.o);made.push(r.o)}
+  addLog('ffmpeg '+args.join(' '));say('Elaborazione in corso…');
+  const code=await ffmpeg.exec(args);
+  if(code!==0)throw Error('ffmpeg ha restituito un errore ('+code+'). Apri i dettagli tecnici: spesso il formato non è compatibile con questo strumento.');
+  if(r.z){
+   const names=(await ffmpeg.listDir('/')).filter(f=>!f.isDir&&f.name.startsWith(r.z)).map(f=>f.name).sort();
+   if(!names.length)throw Error('Nessun file prodotto');
+   say(`Creo lo ZIP con ${names.length} file…`);const fs=[];
+   for(const n of names){fs.push({name:n,data:await ffmpeg.readFile(n)});await ffmpeg.deleteFile(n)}
+   show(makeZip(fs),`${clean}_${t.id}.zip`);addLog(`ZIP pronto: ${names.length} file`);
+  }else{
+   const data=await ffmpeg.readFile(r.o),e=r.o.split('.').pop(),mime={mp4:'video/mp4',webm:'video/webm',mkv:'video/x-matroska',mov:'video/quicktime',gif:'image/gif',png:'image/png',jpg:'image/jpeg',mp3:'audio/mpeg'}[e]||'application/octet-stream';
+   if(!data.length)throw Error('Il file prodotto è vuoto');
+   show(new Blob([data],{type:mime}),`${clean}_${t.id}.${e}`);
   }
-
-  function addLog(msg, isError = false) {
-    const line = document.createElement('div');
-    line.className = 'log-line' + (isError ? ' err' : '');
-    line.textContent = new Date().toLocaleTimeString() + '  ' + msg;
-    logContainer.appendChild(line);
-    logContainer.scrollTop = logContainer.scrollHeight;
-    setStatus(msg, isError ? 'err' : 'busy');
-  }
-
-  async function loadFFmpeg() {
-    if (ffmpegLoaded && ffmpeg) return ffmpeg;
-    addLog('Scarico il motore di codifica (circa 31 MB)…');
-    ffmpeg = new FFmpeg();
-    progressBound = false;
-    const baseURL = 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm';
-    const ffBase = 'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd';
-    try {
-      await ffmpeg.load({
-        classWorkerURL: await toBlobURL(`${ffBase}/814.ffmpeg.js`, 'text/javascript'),
-        coreURL: await toBlobURL(`${baseURL}/ffmpeg-core.js`, 'text/javascript'),
-        wasmURL: await toBlobURL(`${baseURL}/ffmpeg-core.wasm`, 'application/wasm'),
-      });
-      ffmpegLoaded = true;
-      addLog('Motore di codifica pronto');
-      return ffmpeg;
-    } catch (err) {
-      addLog(`Errore nel caricamento del motore: ${err.message}. Controlla la connessione e che la pagina sia aperta in HTTPS.`, true);
-      ffmpeg = null;
-      throw err;
-    }
-  }
-
-  const VIDEO_EXTS = /\.(mp4|mkv|avi|mov|webm|m4v|wmv|flv|ts|m2ts|mts|3gp|ogv)$/i;
-
-  function resetOutput() {
-    outputSection.style.display = 'none';
-    if (outputVideo.src) URL.revokeObjectURL(outputVideo.src);
-    outputVideo.removeAttribute('src');
-    outputVideo.load();
-  }
-
-  function handleFile(file) {
-    const isVideo = file && (file.type.startsWith('video/') || file.type.startsWith('audio/') || VIDEO_EXTS.test(file.name));
-    if (!isVideo) {
-      addLog('File non valido: scegli un video (mp4, mkv, avi, mov, webm…)', true);
-      selectedFile = null;
-      convertBtn.disabled = true;
-      fileInfoDiv.className = '';
-      fileInfoDiv.textContent = 'File non valido: scegli un video';
-      return false;
-    }
-    if (file.size > 700 * 1024 * 1024) {
-      addLog('Un file sopra i 700 MB può esaurire la memoria del browser: meglio una clip più piccola', true);
-    }
-    selectedFile = file;
-    fileInfoDiv.className = 'has-file';
-    fileInfoDiv.textContent = `${file.name} · ${(file.size / (1024 * 1024)).toFixed(2)} MB`;
-    convertBtn.disabled = false;
-    addLog(`File caricato: ${file.name}`);
-    setStatus('Pronto a convertire');
-    resetOutput();
-    progressFill.style.width = '0%';
-    return true;
-  }
-
-  dropZone.addEventListener('click', () => fileInput.click());
-  dropZone.addEventListener('keydown', (e) => {
-    if (e.key === 'Enter' || e.key === ' ') {
-      e.preventDefault();
-      fileInput.click();
-    }
-  });
-  dropZone.addEventListener('dragover', (e) => {
-    e.preventDefault();
-    dropZone.classList.add('active');
-  });
-  dropZone.addEventListener('dragleave', () => dropZone.classList.remove('active'));
-  dropZone.addEventListener('drop', (e) => {
-    e.preventDefault();
-    dropZone.classList.remove('active');
-    if (e.dataTransfer.files.length) handleFile(e.dataTransfer.files[0]);
-  });
-  fileInput.addEventListener('change', (e) => {
-    if (e.target.files.length) handleFile(e.target.files[0]);
-  });
-
-  function buildArgs(inputName, outputName) {
-    const profile = compatPreset.value;
-    let profileArgs = [];
-    if (profile === 'baseline') profileArgs = ['-profile:v', 'baseline', '-level', '3.0'];
-    else if (profile === 'main') profileArgs = ['-profile:v', 'main', '-level', '3.1'];
-    else profileArgs = ['-profile:v', 'high', '-level', '4.0'];
-
-    const scaleVal = scaleSelect.value;
-    let scaleFilter = [];
-    if (scaleVal !== 'none') scaleFilter = ['-vf', `scale=${scaleVal}:-2:flags=lanczos`];
-    const bitrate = bitrateSelect.value;
-
-    return [
-      '-i', inputName,
-      '-c:v', 'libx264',
-      ...profileArgs,
-      '-pix_fmt', 'yuv420p',
-      '-c:a', 'aac',
-      '-b:a', '128k',
-      '-b:v', bitrate,
-      '-movflags', '+faststart',
-      ...scaleFilter,
-      '-preset', 'medium',
-      '-y',
-      outputName
-    ];
-  }
-
-  function setupProgress() {
-    if (!ffmpeg || progressBound) return;
-    progressBound = true;
-    ffmpeg.on('log', ({ message }) => {
-      const timeMatch = message.match(/time=(\d+:\d+:\d+\.\d+)/);
-      if (timeMatch) addLog(`Codifica in corso: ${timeMatch[1]}`);
-    });
-    ffmpeg.on('progress', ({ progress }) => {
-      const percent = Math.round(progress * 100);
-      progressFill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
-      if (percent > 0 && percent < 100) setStatus(`Conversione in corso… ${percent}%`, 'busy');
-    });
-  }
-
-  async function startConversion() {
-    if (isConverting) {
-      addLog('Una conversione è già in corso, attendi', true);
-      return;
-    }
-    if (!selectedFile) {
-      addLog('Nessun file selezionato', true);
-      return;
-    }
-    try {
-      isConverting = true;
-      convertBtn.disabled = true;
-      progressFill.style.width = '0%';
-      resetOutput();
-      addLog(`Avvio la conversione di ${selectedFile.name}`);
-      await loadFFmpeg();
-      setupProgress();
-
-      const inputExt = selectedFile.name.split('.').pop() || 'mp4';
-      const inputFile = `source.${inputExt}`;
-      const outputFile = 'pure_out.mp4';
-      const fileData = await fetchFile(selectedFile);
-      await ffmpeg.writeFile(inputFile, fileData);
-      addLog(`Sorgente caricata in memoria (${(selectedFile.size / (1024 * 1024)).toFixed(2)} MB)`);
-
-      const args = buildArgs(inputFile, outputFile);
-      addLog(`ffmpeg ${args.join(' ')}`);
-      await ffmpeg.exec(args);
-
-      addLog('Leggo il file convertito…');
-      const outputData = await ffmpeg.readFile(outputFile);
-      const blob = new Blob([outputData], { type: 'video/mp4' });
-      const url = URL.createObjectURL(blob);
-
-      outputVideo.src = url;
-      outputSection.style.display = 'block';
-      progressFill.style.width = '100%';
-      addLog(`Conversione completata: ${(blob.size / (1024 * 1024)).toFixed(2)} MB`);
-      setStatus('Fatto: il tuo mp4 è pronto');
-
-      downloadBtn.onclick = () => {
-        const a = document.createElement('a');
-        const clean = selectedFile.name.replace(/\.[^/.]+$/, '') || 'convertito';
-        a.download = `${clean}_mp4pure_h264.mp4`;
-        a.href = url;
-        a.click();
-      };
-      outputSection.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-    } catch (err) {
-      addLog(`Errore: ${err.message || err}`, true);
-      setStatus('Conversione non riuscita, apri i dettagli tecnici', 'err');
-      progressFill.style.width = '0%';
-    } finally {
-      isConverting = false;
-      convertBtn.disabled = !selectedFile;
-    }
-  }
-
-  convertBtn.addEventListener('click', startConversion);
+  $('progressFill').style.width='100%';setStatus('Fatto: il risultato è pronto');
+ }catch(err){
+  addLog('Errore: '+(err.message||err),true);$('progressFill').style.width='0%';
+ }finally{
+  if(ffmpeg&&loaded)for(const n of made){try{await ffmpeg.deleteFile(n)}catch(_){}}
+  busy=false;$('stopBtn').hidden=true;refresh();
+ }
+}
+$('runBtn').onclick=run;
+$('stopBtn').onclick=()=>{if(ffmpeg){ffmpeg.terminate();ffmpeg=null;loaded=false;addLog('Operazione annullata',true)}};
+drawTools();
 </script>
 </body>
 </html>
